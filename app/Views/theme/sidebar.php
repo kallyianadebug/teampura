@@ -1,112 +1,99 @@
-<style type="text/css">
-.nav-sidebar .nav-link {
-    position: relative;
-    transition: background 0.2s ease;
-}
+<!-- app/Views/layouts/sidebar.php -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <h3 class="store-name"> MixMixStore</h3>
+        <small>Inventory System</small>
+    </div>
+    <div class="sidebar-menu">
+        <a href="<?= base_url('/dashboard') ?>" class="menu-item <?= ($current_page ?? '') == 'dashboard' ? 'active' : '' ?>">
+            <i class="fas fa-tachometer-alt"></i> <span>Dashboard</span>
+        </a>
+        <a href="<?= base_url('/sales/pos') ?>" class="menu-item <?= ($current_page ?? '') == 'pos' ? 'active' : '' ?>">
+            <i class="fas fa-shopping-cart"></i> <span>Point of Sale</span>
+        </a>
+        <a href="<?= base_url('/products') ?>" class="menu-item <?= ($current_page ?? '') == 'products' ? 'active' : '' ?>">
+            <i class="fas fa-boxes"></i> <span>Products</span>
+        </a>
+        <a href="<?= base_url('/categories') ?>" class="menu-item <?= ($current_page ?? '') == 'categories' ? 'active' : '' ?>">
+            <i class="fas fa-tags"></i> <span>Categories</span>
+        </a>
+        <a href="<?= base_url('/sales') ?>" class="menu-item <?= ($current_page ?? '') == 'sales' ? 'active' : '' ?>">
+            <i class="fas fa-receipt"></i> <span>Sales</span>
+        </a>
+        <a href="<?= base_url('/reports') ?>" class="menu-item <?= ($current_page ?? '') == 'reports' ? 'active' : '' ?>">
+            <i class="fas fa-chart-line"></i> <span>Reports</span>
+        </a>
+        <a href="<?= base_url('/profile') ?>" class="menu-item <?= ($current_page ?? '') == 'profile' ? 'active' : '' ?>">
+            <i class="fas fa-user-circle"></i> <span>Profile</span>
+        </a>
+        <a href="<?= base_url('/logout') ?>" class="menu-item" onclick="return confirm('Logout?')">
+            <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+        </a>
+    </div>
+</div>
 
-/* Orange left bar */
-.nav-sidebar .nav-link::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    height: 100%;
-    width: 4px;
-    background: orange;
-    border-radius: 0 3px 3px 0;
-
-    transform: scaleY(0);
-    transform-origin: top;
-    transition: transform 0.25s ease;
-}
-
-/* Show orange bar on hover & active */
-.nav-sidebar .nav-link.active::before,
-.nav-sidebar .nav-link:hover::before {
-    transform: scaleY(1);
-}
-
-/* SUPER LIGHT GRADIENT */
-.nav-sidebar .nav-link:hover,
-.nav-sidebar .nav-link.active {
-    background: linear-gradient(
-        to right,
-        rgba(255, 165, 0, 0.05),   /* extremely light orange */
-        rgba(255, 165, 0, 0.01)    /* almost invisible */
-    ) !important;
-    box-shadow: none !important;
-}
-
-/* Submenu items same gradient */
-.nav-treeview .nav-link:hover,
-.nav-treeview .nav-link.active {
-    background: linear-gradient(
-        to right,
-        rgba(255, 165, 0, 0.05),
-        rgba(255, 165, 0, 0.01)
-    ) !important;
-    box-shadow: none !important;
-}
-
-/* Sidebar links text and icons in dark mode */
-body.dark-mode .main-sidebar .nav-link {
-    color: #fff !important;
-}
-
-body.dark-mode .main-sidebar .nav-link p {
-    color: #fff !important;
-}
-
-body.dark-mode .main-sidebar .nav-icon {
-    color: #fff !important;
-}
-
-/* Active or hovered link */
-body.dark-mode .main-sidebar .nav-link.active,
-body.dark-mode .main-sidebar .nav-link:hover {
-    background-color: rgba(255, 255, 255, 0.1) !important; /* slightly lighter bg on hover/active */
-}
-
+<style>
+    .sidebar {
+        width: 260px;
+        background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+        color: white;
+        position: fixed;
+        height: 100vh;
+        left: 0;
+        top: 0;
+        overflow-y: auto;
+        z-index: 1000;
+    }
+    .sidebar-header {
+        padding: 1.5rem;
+        text-align: center;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .store-name {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #ff6b35;
+        margin: 0;
+    }
+    .sidebar-menu {
+        padding: 1rem 0;
+    }
+    .menu-item {
+        padding: 0.75rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #ccc;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+    .menu-item:hover, .menu-item.active {
+        background: rgba(255,107,53,0.2);
+        color: #ff6b35;
+        border-left: 3px solid #ff6b35;
+    }
+    .menu-item i {
+        width: 24px;
+        font-size: 1.1rem;
+    }
+    .main-content {
+        margin-left: 260px;
+        padding: 1rem;
+        min-height: 100vh;
+    }
+    .top-bar {
+        background: white;
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    @media (max-width: 768px) {
+        .sidebar { width: 70px; }
+        .sidebar-menu .menu-item span { display: none; }
+        .main-content { margin-left: 70px; }
+    }
 </style>
-
-
-<aside class="main-sidebar sidebar-light-light sidebar-light elevation-5" id="mainSidebar">
-<div class="brand-link bg-warning" id="brandLink" style="cursor: default; border-bottom: 1px rgba(255, 255, 255);">
-    <img src="<?= base_url('assets/adminlte/dist/img/AdminLTELogo.png') ?>" 
-         alt="AdminLTE Logo" 
-         class="brand-image img-circle elevation-3" 
-         style="opacity: .8">
-    <span class="brand-text font-weight-light" style="color: white">SMART BMIS</span>
-</div>
-  <div class="sidebar">
-    <nav class="mt-2">
-      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
-       <li class="nav-item">
-        <a href="<?= base_url('dashboard') ?>" class="nav-link <?= is_active(1, 'dashboard') ?>">
-         <i class="nav-icon fas fa-tachometer-alt"></i>
-         <p>Dashboard</p>
-       </a>
-     </li>
-      <li class="nav-item">
-      <a href="<?= base_url('log') ?>" class="nav-link <?= is_active(1, 'log') ?>">
-        <i class="nav-icon fas fa-history"></i>
-        <p>Activity Logs</p>
-      </a>
-    </li>
-    </li>
-    <li class="nav-item">
-      <a href="<?= base_url('profiling') ?>" class="nav-link <?= is_active(1, 'profiling') ?>">
-        <i class="nav-icon fas fa-users"></i>
-        <p>Profiling</p>
-      </a>
-    </li>
-     <li class="nav-item">
-      <a href="<?= base_url('users') ?>" class="nav-link <?= is_active(1, 'users') ?>">
-        <i class="nav-icon fas fa-user-lock"></i>
-        <p>User Accounts</p>
-      </a>
-    </li>
-  </ul>
-</nav>
-</div>
-</aside>

@@ -1,34 +1,58 @@
 <?php
 
-use CodeIgniter\Router\RouteCollection;
+namespace Config;
 
-/**
- * @var RouteCollection $routes
- */
+$routes = Services::routes();
 
+if (file_exists(SYSTEMPATH . 'Config/Routes.php')) {
+    require SYSTEMPATH . 'Config/Routes.php';
+}
+
+$routes->setDefaultNamespace('App\Controllers');
+$routes->setDefaultController('Auth');
+$routes->setDefaultMethod('index');
+$routes->setTranslateURIDashes(false);
+$routes->set404Override();
+$routes->setAutoRoute(false);
+
+// Public Routes
 $routes->get('/', 'Auth::index');
 $routes->get('/login', 'Auth::index');
-$routes->post('/auth', 'Auth::auth');
-$routes->get('/dashboard', 'Dashboard::index');
+$routes->post('/auth/authenticate', 'Auth::authenticate');
 $routes->get('/logout', 'Auth::logout');
 
-// User Acounts routes
+// Products Routes
+$routes->get('/products', 'Products::index');
+$routes->post('/products/store', 'Products::store');
+$routes->post('/products/update/(:num)', 'Products::update/$1');
+$routes->delete('/products/delete/(:num)', 'Products::delete/$1');
 
-$routes->get('/users', 'Users::index');
-$routes->post('users/save', 'Users::save');
-$routes->get('users/edit/(:segment)', 'Users::edit/$1');
-$routes->post('users/update', 'Users::update');
-$routes->delete('users/delete/(:num)', 'Users::delete/$1');
-$routes->post('users/fetchRecords', 'Users::fetchRecords');
+// Categories Routes
+$routes->get('/categories', 'Categories::index');
+$routes->post('/categories/store', 'Categories::store');
+$routes->post('/categories/update/(:num)', 'Categories::update/$1');
+$routes->delete('/categories/delete/(:num)', 'Categories::delete/$1');
 
+// Sales Routes
+$routes->get('/sales', 'Sales::index');
+$routes->get('/sales/pos', 'Sales::pos');
+$routes->post('/sales/store', 'Sales::store');
+$routes->get('/sales/invoice/(:any)', 'Sales::invoice/$1');
 
-// Profiling routes
-$routes->get('/profiling', 'Profiling::index');
-$routes->post('profiling/save', 'Profiling::save');
-$routes->get('profiling/edit/(:segment)', 'Profiling::edit/$1');
-$routes->post('profiling/update', 'Profiling::update');
-$routes->delete('profiling/delete/(:num)', 'Profiling::delete/$1');
-$routes->post('profiling/fetchRecords', 'Profiling::fetchRecords');
+// Reports Routes
+$routes->get('/reports', 'Reports::index');
+$routes->get('/reports/inventory', 'Reports::inventory');
+$routes->get('/reports/sales', 'Reports::sales');
 
-// Logs routes for admin
-$routes->get('/log', 'Logs::log');
+// Profile Routes
+$routes->get('/profile', 'Profile::index');
+$routes->post('/profile/update', 'Profile::update');
+
+// Dashboard
+$routes->get('/dashboard', 'Dashboard::index');
+
+$routes->get('/test', 'Test::index');
+$routes->get('/test/check', 'Test::check');
+$routes->get('/test/products', 'Test::products');
+$routes->get('/test/categories', 'Test::categories');
+$routes->get('/logs', 'Logs::index');

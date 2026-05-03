@@ -7,12 +7,15 @@ use CodeIgniter\Model;
 
 class LogModel extends Model
 {
-    protected $table = 'tbl_logs';
-    protected $primaryKey = 'LOGID';
+    protected $table = 'activity_logs';
+    protected $primaryKey = 'id';
     protected $allowedFields = [
-        'USERID', 'USER_NAME', 'ACTION', 'DATELOG', 'TIMELOG',
-        'user_ip_address', 'device_used', 'identifier'
+        'user_id', 'action', 'description', 'ip_address'
     ];
+    protected $useTimestamps = true;
+    protected $createdField = 'created_at';
+    protected $updatedField = null;
+    protected $returnType = 'array';
 
     public function addLog(string $action, string $type = '')
     {

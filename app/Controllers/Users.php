@@ -3,169 +3,97 @@
 namespace App\Controllers;
 
 use App\Models\UserModel;
-use CodeIgniter\Controller;
-use App\Models\LogModel;
 
-class Profiling extends Controller
+class Users extends BaseController
 {
-    public function index(){
+    public function index()
+    {
+        if (session()->get('user_role') != 'admin') {
+            return redirect()->to('/dashboard')->with('error', 'Access denied!');
+        }
+        
         $model = new UserModel();
         $data['users'] = $model->findAll();
+        $data['title'] = 'Users - MixMixStore';
         return view('users/index', $data);
     }
-
-    public function save(){
-        $name = $this->request->getPost('name');
-        $email = $this->request->getPost('email');
-        $password = $this->request->getPost('password');
-        $role = $this->request->getPost('role');
-        $status = $this->request->getPost('status');
-        $phone = $this->request->getPost('phone');
-
-        if (!$email || !$password) {
-            return $this->response->setJSON(['status' => 'error', 'message' => 'Email and password are required']);
+    
+    public function store()
+    {
+        if (session()->get('user_role') != 'admin') {
+            return redirect()->to('/dashboard')->with('error', 'Access denied!');
         }
-
-        $userModel = new \App\Models\UserModel();
-        $logModel = new LogModel();
-
-        // Check if email already exists
-        $existingUser = $userModel->where('email', $email)->first();
-        if ($existingUser) {
-            return $this->response->setJSON(['status' => 'error', 'message' => 'Email is already in use']);
-        }
-
+        
+        $model = new UserModel();
+        
         $data = [
-            'name'       => $name,
-            'email'      => $email,
-            'password'   => password_hash($password, PASSWORD_DEFAULT),
-            'role'       => $role,
-            'status'     => $status,
-            'phone'      => $phone,
-            'updated_at' => date('Y-m-d H:i:s'),
-            'deleted_at' => date('Y-m-d H:i:s')
+            'username' => $this->request->getPost('username'),
+            'email' => $this->request->getPost('email'),
+            'password' => password_hash($this->request->getPost('password'), PASSWORD_DEFAULT),
+            'full_name' => $this->request->getPost('full_name'),
+            'role' => $this->request->getPost('role'),
+            'is_active' => $this->request->getPost('is_active') ?: 1
         ];
-
-        if ($userModel->insert($data)) {
-            $logModel->addLog('New User has been added: ' . $name, 'ADD');
-            return $this->response->setJSON(['status' => 'success']);
+        
+        if ($model->save($data)) {
+            $this->logActivity('Add User', 'Added user: ' . $data['username']);
+            session()->setFlashdata('success', 'User added successfully!');
         } else {
-            return $this->response->setJSON(['status' => 'error', 'message' => 'Failed to save user']);
+            session()->setFlashdata('error', 'Failed to add user!');
         }
+        
+        return redirect()->to('/users');
     }
-
-    public function update(){
+    
+    public function update($id)
+    {
+        if (session()->get('user_role') != 'admin') {
+            return redirect()->to('/dashboard')->with('error', 'Access denied!');
+        }
+        
         $model = new UserModel();
-        $logModel = new LogModel();
-        $userId = $this->request->getPost('id');
-        $name = $this->request->getPost('name');
-        $email = $this->request->getPost('email');
-        $password = $this->request->getPost('password');
-        $role = $this->request->getPost('role');
-        $status = $this->request->getPost('status');
-        $phone = $this->request->getPost('phone');
-
-    // Validate the input
-        if (empty($email)) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Email is required']);
+        $user = $model->find($id);
+        
+        if (!$user) {
+            return redirect()->to('/users')->with('error', 'User not found!');
         }
-
-    // Check if email already exists for another user
-        $existingUser = $model->where('email', $email)
-        ->where('id !=', $userId)
-        ->first();
-
-        if ($existingUser) {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Email is already in use by another user.'
-            ]);
-        }
-
-        $userData = [
-            'name'       => $name,
-            'email'      => $email,
-            'role'       => $role,
-            'status'     => $status,
-            'phone'      => $phone,
-            'updated_at' => date('Y-m-d H:i:s'),
-            'deleted_at' => date('Y-m-d H:i:s')
+        
+        $data = [
+            'username' => $this->request->getPost('username'),
+            'email' => $this->request->getPost('email'),
+            'full_name' => $this->request->getPost('full_name'),
+            'role' => $this->request->getPost('role'),
+            'is_active' => $this->request->getPost('is_active')
         ];
-
-        if (!empty($password)) {
-            $userData['password'] = password_hash($password, PASSWORD_BCRYPT);
+        
+        if ($this->request->getPost('password')) {
+            $data['password'] = password_hash($this->request->getPost('password'), PASSWORD_DEFAULT);
         }
-
-        $updated = $model->update($userId, $userData);
-
-        if ($updated) {
-            $logModel->addLog('New User has been apdated: ' . $name, 'UPDATED');
-            return $this->response->setJSON([
-                'success' => true,
-                'message' => 'User updated successfully.'
-            ]);
+        
+        if ($model->update($id, $data)) {
+            $this->logActivity('Update User', 'Updated user: ' . $data['username']);
+            session()->setFlashdata('success', 'User updated successfully!');
         } else {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Error updating user.'
-            ]);
+            session()->setFlashdata('error', 'Failed to update user!');
+        }
+        
+        return redirect()->to('/users');
+    }
+    
+    public function delete($id)
+    {
+        if (session()->get('user_role') != 'admin') {
+            return $this->response->setJSON(['success' => false, 'message' => 'Access denied']);
+        }
+        
+        $model = new UserModel();
+        $user = $model->find($id);
+        
+        if ($user && $model->delete($id)) {
+            $this->logActivity('Delete User', 'Deleted user: ' . $user['username']);
+            echo json_encode(['success' => true]);
+        } else {
+            echo json_encode(['success' => false]);
         }
     }
-
-    public function edit($id){
-        $model = new UserModel();
-    $user = $model->find($id); // Fetch user by ID
-
-    if ($user) {
-        return $this->response->setJSON(['data' => $user]); // Return user data as JSON
-    } else {
-        return $this->response->setStatusCode(404)->setJSON(['error' => 'User not found']);
-    }
-}
-
-public function delete($id){
-    $model = new UserModel();
-    $logModel = new LogModel();
-    $user = $model->find($id);
-    if (!$user) {
-        return $this->response->setJSON(['success' => false, 'message' => 'User not found.']);
-    }
-
-    $deleted = $model->delete($id);
-
-    if ($deleted) {
-        $logModel->addLog('Delete user', 'DELETED');
-        return $this->response->setJSON(['success' => true, 'message' => 'User deleted successfully.']);
-    } else {
-        return $this->response->setJSON(['success' => false, 'message' => 'Failed to delete user.']);
-    }
-}
-
-public function fetchRecords()
-{
-    $request = service('request');
-    $model = new \App\Models\UserModel();
-
-    $start = $request->getPost('start') ?? 0;
-    $length = $request->getPost('length') ?? 10;
-    $searchValue = $request->getPost('search')['value'] ?? '';
-
-    $totalRecords = $model->countAll();
-    $result = $model->getRecords($start, $length, $searchValue);
-
-    $data = [];
-    $counter = $start + 1;
-    foreach ($result['data'] as $row) {
-        $row['row_number'] = $counter++;
-        $data[] = $row;
-    }
-
-    return $this->response->setJSON([
-        'draw' => intval($request->getPost('draw')),
-        'recordsTotal' => $totalRecords,
-        'recordsFiltered' => $result['filtered'],
-        'data' => $data,
-    ]);
-}
-
 }
