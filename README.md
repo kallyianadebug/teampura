@@ -1,7 +1,9 @@
 Members:
+Medialuna, Hezel Mae
 Mahusay, Krizyla
 Molerro, Jenny Bave
-Medialuna, Hezel Mae
+Mata, Justin John
+
 
 🚀 CodeIgniter 4 CRUD Application (CI4-CRUD)
 

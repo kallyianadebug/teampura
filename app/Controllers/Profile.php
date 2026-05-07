@@ -2,41 +2,51 @@
 
 namespace App\Controllers;
 
-use App\Models\UserModel;
-
 class Profile extends BaseController
 {
     public function index()
     {
-        $model = new UserModel();
-        $data['user'] = $model->find(session()->get('user_id'));
-        $data['title'] = 'Profile - MixMixStore';
+        $db = \Config\Database::connect();
+        $user = $db->query("SELECT * FROM users WHERE id = ?", [session()->get('user_id')])->getRowArray();
+        
+        $data['user'] = $user;
+        $data['title'] = 'Profile';
         return view('profile/index', $data);
     }
     
     public function update()
     {
-        $model = new UserModel();
+        $db = \Config\Database::connect();
         $user_id = session()->get('user_id');
         
-        $data = [
-            'name' => $this->request->getPost('full_name'),
-            'email' => $this->request->getPost('email')
-        ];
-        
+        $name = $this->request->getPost('full_name');
+        $email = $this->request->getPost('email');
         $password = $this->request->getPost('password');
+        $confirm_password = $this->request->getPost('confirm_password');
+        
         if (!empty($password)) {
-            $data['password'] = password_hash($password, PASSWORD_DEFAULT);
-        }
-        
-        if ($model->update($user_id, $data)) {
-            session()->set('user_name', $data['name']);
-            session()->set('user_email', $data['email']);
-            session()->setFlashdata('success', 'Profile updated successfully!');
+            // Check if passwords match
+            if ($password !== $confirm_password) {
+                return redirect()->to('/profile')->with('error', 'Passwords do not match');
+            }
+            
+            // Save password as MD5 hash
+            $hashed_password = md5($password);
+            $sql = "UPDATE users SET name = ?, email = ?, password = ? WHERE id = ?";
+            $result = $db->query($sql, [$name, $email, $hashed_password, $user_id]);
         } else {
-            session()->setFlashdata('error', 'Failed to update profile!');
+            $sql = "UPDATE users SET name = ?, email = ? WHERE id = ?";
+            $result = $db->query($sql, [$name, $email, $user_id]);
         }
         
-        return redirect()->to('/profile');
+        if ($result) {
+            // Update session
+            session()->set('user_name', $name);
+            session()->set('user_email', $email);
+            
+            return redirect()->to('/profile')->with('success', 'Profile updated successfully');
+        } else {
+            return redirect()->to('/profile')->with('error', 'Failed to update profile');
+        }
     }
 }

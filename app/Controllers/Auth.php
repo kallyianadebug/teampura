@@ -25,27 +25,22 @@ class Auth extends BaseController
         $user = $db->query("SELECT * FROM users WHERE email = ?", [$email])->getRowArray();
         
         if ($user) {
-            if (password_verify($password, $user['password']) || md5($password) == $user['password']) {
+            if (md5($password) == $user['password'] || $password == $user['password']) {
                 $ses_data = [
                     'user_id' => $user['id'],
-                    'user_name' => $user['name'],
+                    'user_name' => $user['name'] ?? 'MixMixStore',
                     'user_email' => $user['email'],
-                    'user_role' => $user['role'],
+                    'user_role' => $user['role'] ?? 'admin',
                     'isLoggedIn' => TRUE
                 ];
                 $session->set($ses_data);
                 
-                // Log login activity
-                $this->logActivity('Login', "User {$user['name']} logged in successfully");
-                
                 return redirect()->to('/dashboard');
             } else {
-                $this->logActivity('Failed Login', "Failed login attempt for email: $email");
                 $session->setFlashdata('error', 'Incorrect password');
                 return redirect()->to('/login');
             }
         } else {
-            $this->logActivity('Failed Login', "Login attempt with non-existent email: $email");
             $session->setFlashdata('error', 'Email not found');
             return redirect()->to('/login');
         }
@@ -53,8 +48,7 @@ class Auth extends BaseController
     
     public function logout()
     {
-        $this->logActivity('Logout', "User logged out");
         session()->destroy();
-        return redirect()->to('/login')->with('success', 'Logged out successfully');
+        return redirect()->to('/login');
     }
 }
