@@ -154,52 +154,60 @@
         <?php endif; ?>
         
         <!-- Statistics Cards -->
-        <div class="row mb-4">
-            <div class="col-md-3 mb-3">
-                <div class="stat-card d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="stat-value"><?= $total_products ?></div>
-                        <div class="stat-label">Total Products</div>
-                    </div>
-                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
-                        <i class="fas fa-boxes"></i>
-                    </div>
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <a href="<?= base_url('/products') ?>" style="text-decoration: none;">
+            <div class="stat-card d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value"><?= $total_products ?></div>
+                    <div class="stat-label">Total Products</div>
+                </div>
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                    <i class="fas fa-boxes"></i>
                 </div>
             </div>
-            <div class="col-md-3 mb-3">
-                <div class="stat-card d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="stat-value text-warning"><?= $low_stock ?></div>
-                        <div class="stat-label">Low Stock Items</div>
-                    </div>
-                    <div class="stat-icon bg-warning bg-opacity-10 text-warning">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
+        </a>
+    </div>
+    <div class="col-md-3 mb-3">
+        <a href="<?= base_url('/products') ?>" style="text-decoration: none;">
+            <div class="stat-card d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value text-warning"><?= $low_stock ?></div>
+                    <div class="stat-label">Low Stock Items</div>
+                </div>
+                <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
                 </div>
             </div>
-            <div class="col-md-3 mb-3">
-                <div class="stat-card d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="stat-value">₱<?= number_format($total_sales_today, 2) ?></div>
-                        <div class="stat-label">Today's Sales</div>
-                    </div>
-                    <div class="stat-icon bg-success bg-opacity-10 text-success">
-                        <i class="fas fa-chart-line"></i>
-                    </div>
+        </a>
+    </div>
+    <div class="col-md-3 mb-3">
+        <a href="<?= base_url('/sales') ?>" style="text-decoration: none;">
+            <div class="stat-card d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value">₱<?= number_format($total_sales_today, 2) ?></div>
+                    <div class="stat-label">Today's Sales</div>
+                </div>
+                <div class="stat-icon bg-success bg-opacity-10 text-success">
+                    <i class="fas fa-chart-line"></i>
                 </div>
             </div>
-            <div class="col-md-3 mb-3">
-                <div class="stat-card d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="stat-value"><?= $today_transactions ?></div>
-                        <div class="stat-label">Today's Transactions</div>
-                    </div>
-                    <div class="stat-icon bg-info bg-opacity-10 text-info">
-                        <i class="fas fa-receipt"></i>
-                    </div>
+        </a>
+    </div>
+    <div class="col-md-3 mb-3">
+        <a href="<?= base_url('/sales') ?>" style="text-decoration: none;">
+            <div class="stat-card d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-value"><?= $today_transactions ?></div>
+                    <div class="stat-label">Today's Transactions</div>
+                </div>
+                <div class="stat-icon bg-info bg-opacity-10 text-info">
+                    <i class="fas fa-receipt"></i>
                 </div>
             </div>
-        </div>
+        </a>
+    </div>
+</div>
         
         <!-- Chart and Low Stock Alert -->
         <div class="row">

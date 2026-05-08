@@ -71,14 +71,11 @@
             
             <form action="<?= base_url('/profile/update') ?>" method="post">
                 <?= csrf_field() ?>
-                <div class="mb-3">
-    <label>New Password (leave blank to keep current)</label>
-    <input type="password" name="password" class="form-control">
-</div>
-<div class="mb-3">
-    <label>Confirm Password</label>
-    <input type="password" name="confirm_password" class="form-control">
-</div>
+               <div class="mb-3">
+                    <label>Full Name</label>
+                    <input type="text" name="full_name" class="form-control" value="<?= $user['name'] ?? session()->get('user_name') ?>" required>
+                </div>
+
                 <div class="mb-3">
                     <label>Email</label>
                     <input type="email" name="email" class="form-control" value="<?= $user['email'] ?? session()->get('user_email') ?>" required>
