@@ -51,7 +51,7 @@
     <div class="sidebar">
         <div class="sidebar-header">
             <h3 class="store-name"> MixMixStore</h3>
-            <small>POS System</small>
+            <small>Point of Sale</small>
         </div>
         <div class="sidebar-menu">
             <a href="<?= base_url('/dashboard') ?>" class="menu-item"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>

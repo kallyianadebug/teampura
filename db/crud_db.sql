@@ -158,3 +158,155 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- Create users table
+CREATE TABLE users (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    role VARCHAR(50) DEFAULT 'staff',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_active DATETIME DEFAULT NULL,
+    PRIMARY KEY (id)
+);
+
+-- Create categories table
+CREATE TABLE categories (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    description TEXT DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id)
+);
+
+-- Create products table
+CREATE TABLE products (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    product_code VARCHAR(50) UNIQUE DEFAULT NULL,
+    name VARCHAR(200) NOT NULL,
+    category_id INT(11) DEFAULT NULL,
+    price DECIMAL(10,2) DEFAULT 0.00,
+    quantity INT(11) DEFAULT 0,
+    min_stock INT(11) DEFAULT 5,
+    unit VARCHAR(50) DEFAULT 'piece',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+);
+
+-- Create sales table
+CREATE TABLE sales (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    invoice_no VARCHAR(50) NOT NULL UNIQUE,
+    user_id INT(11) NOT NULL,
+    customer_name VARCHAR(150) DEFAULT 'Walk-in Customer',
+    total_amount DECIMAL(10,2) DEFAULT 0.00,
+    grand_total DECIMAL(10,2) DEFAULT 0.00,
+    amount_paid DECIMAL(10,2) DEFAULT 0.00,
+    change_amount DECIMAL(10,2) DEFAULT 0.00,
+    payment_method VARCHAR(50) DEFAULT 'cash',
+    status VARCHAR(50) DEFAULT 'completed',
+    sale_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Create sale_items table
+CREATE TABLE sale_items (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    sale_id INT(11) NOT NULL,
+    product_id INT(11) NOT NULL,
+    quantity INT(11) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    subtotal DECIMAL(10,2) NOT NULL,
+    PRIMARY KEY (id),
+    FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+);
+
+-- Create stock_movements table
+CREATE TABLE stock_movements (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    product_id INT(11) NOT NULL,
+    user_id INT(11) NOT NULL,
+    type VARCHAR(20) NOT NULL,
+    quantity INT(11) NOT NULL,
+    previous_stock INT(11) NOT NULL,
+    new_stock INT(11) NOT NULL,
+    reason TEXT DEFAULT NULL,
+    movement_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Create activity_logs table
+CREATE TABLE activity_logs (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    user_id INT(11) DEFAULT NULL,
+    action VARCHAR(255) NOT NULL,
+    description TEXT DEFAULT NULL,
+    ip_address VARCHAR(45) DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- Insert admin user (password: admin123)
+INSERT INTO users (id, email, password, name, role) VALUES 
+(1, 'admin@mixmixstore.com', MD5('admin123'), 'MixMixStore', 'admin');
+
+-- Insert staff users (password: password123)
+INSERT INTO users (id, email, password, name, role) VALUES 
+(2, 'jennie@mixmixstore.com', MD5('password123'), 'Jennie Kim', 'staff'),
+(3, 'angela@mixmixstore.com', MD5('password123'), 'Angela Gonzaga', 'staff'),
+(4, 'maria@mixmixstore.com', MD5('password123'), 'Maria Villanueva', 'staff'),
+(5, 'allan@mixmixstore.com', MD5('password123'), 'Allan Borden', 'staff'),
+(6, 'sofia@mixmixstore.com', MD5('password123'), 'Sofia Celestial', 'staff');
+
+-- Insert categories
+INSERT INTO categories (id, name, description) VALUES
+(1, 'Canned Goods', 'Sardines, corned beef, and other canned products'),
+(2, 'Noodles', 'Instant noodles, pasta, and soup bases'),
+(3, 'Snacks', 'Chips, biscuits, and snack items'),
+(4, 'Beverages', 'Soft drinks, juices, and bottled water'),
+(5, 'Rice & Groceries', 'Rice, sugar, cooking oil, and grocery items'),
+(6, 'Personal Care', 'Soap, shampoo, toothpaste, and hygiene products'),
+(7, 'Household', 'Detergent, cleaning supplies, and household essentials');
+
+-- Insert products
+INSERT INTO products (id, product_code, name, category_id, price, quantity, min_stock, unit) VALUES
+(1, 'PD001', 'Sardines 155g', 1, 25.00, 50, 10, 'can'),
+(2, 'PD002', 'Corned Beef 150g', 1, 45.00, 30, 5, 'can'),
+(3, 'PD003', 'Lucky Me Pancit Canton', 2, 18.00, 100, 20, 'pack'),
+(4, 'PD004', 'Nissin Cup Noodles', 2, 28.00, 60, 10, 'cup'),
+(5, 'PD005', 'Chippy 100g', 3, 12.00, 80, 15, 'pack'),
+(6, 'PD006', 'Coke 1.5L', 4, 75.00, 40, 5, 'bottle'),
+(7, 'PD007', 'Mineral Water 1L', 4, 20.00, 100, 20, 'bottle'),
+(8, 'PD008', 'Rice 1kg', 5, 55.00, 25, 5, 'kg'),
+(9, 'PD009', 'Safeguard Soap', 6, 35.00, 45, 10, 'piece'),
+(10, 'PD010', 'Colgate Toothpaste', 6, 45.00, 35, 8, 'tube');
+
+-- Insert sample sales
+INSERT INTO sales (id, invoice_no, user_id, customer_name, total_amount, grand_total, amount_paid, payment_method, sale_date) VALUES
+(1, 'INV-20260511-001', 1, 'Walk-in Customer', 100.00, 100.00, 100.00, 'cash', NOW()),
+(2, 'INV-20260511-002', 2, 'Maria Santos', 250.00, 250.00, 250.00, 'cash', NOW());
+
+-- Insert sample sale items
+INSERT INTO sale_items (id, sale_id, product_id, quantity, price, subtotal) VALUES
+(1, 1, 1, 2, 25.00, 50.00),
+(2, 1, 3, 1, 18.00, 18.00),
+(3, 2, 2, 1, 45.00, 45.00),
+(4, 2, 5, 2, 12.00, 24.00);
+
+-- Verify all tables
+SELECT 'Database Setup Complete!' AS Status;
+SELECT COUNT(*) AS TotalUsers FROM users;
+SELECT COUNT(*) AS TotalCategories FROM categories;
+SELECT COUNT(*) AS TotalProducts FROM products;
+SELECT COUNT(*) AS TotalSales FROM sales;
+SELECT COUNT(*) AS TotalSaleItems FROM sale_items;
