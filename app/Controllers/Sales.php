@@ -98,4 +98,27 @@ class Sales extends BaseController
     
     return $this->response->setJSON(['success' => true, 'invoice_no' => $invoiceNo]);
 }
+public function invoice($invoice_no)
+{
+    $db = \Config\Database::connect();
+    
+    $sale = $db->query("SELECT * FROM sales WHERE invoice_no = ?", [$invoice_no])->getRowArray();
+    
+    if (!$sale) {
+        return redirect()->to('/sales')->with('error', 'Sale not found');
+    }
+    
+    $items = $db->query("
+        SELECT si.*, p.name 
+        FROM sale_items si 
+        JOIN products p ON p.id = si.product_id 
+        WHERE si.sale_id = ?
+    ", [$sale['id']])->getResultArray();
+    
+    $data['sale'] = $sale;
+    $data['items'] = $items;
+    $data['title'] = 'Invoice';
+    
+    return view('sales/invoice', $data);
+}
 }
